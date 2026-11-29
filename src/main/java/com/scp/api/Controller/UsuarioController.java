@@ -1,5 +1,6 @@
 package com.scp.api.Controller;
 
+import com.scp.api.DTO.LoginRequestDTO;
 import com.scp.api.DTO.UsuarioDTO;
 import com.scp.api.DTO.UsuarioRequestDTO;
 import com.scp.api.Service.UsuarioService;
@@ -51,4 +52,10 @@ public class UsuarioController {
         usuarioService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<UsuarioDTO> iniciarSesion(@Valid @RequestBody LoginRequestDTO datos) {
+        return ResponseEntity.ok(usuarioService.iniciarSesion(datos));
+    }
+
 }

@@ -1,5 +1,6 @@
 package com.scp.api.Service;
 
+import com.scp.api.DTO.LoginRequestDTO;
 import com.scp.api.DTO.UsuarioDTO;
 import com.scp.api.DTO.UsuarioRequestDTO;
 import com.scp.api.Model.Usuario;
@@ -79,4 +80,16 @@ public class UsuarioService {
         dto.setRol(usuario.getRol());
         return dto;
     }
+
+    public UsuarioDTO iniciarSesion(LoginRequestDTO datos) {
+        Usuario usuario = usuarioRepository.findByCorreo(datos.getCorreo())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos"));
+
+        if (!passwordEncoder.matches(datos.getClave(), usuario.getClave())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos");
+        }
+
+        return convertirADTO(usuario);
+    }
+
 }
