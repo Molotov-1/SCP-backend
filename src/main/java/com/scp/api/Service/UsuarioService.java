@@ -81,13 +81,20 @@ public class UsuarioService {
         return dto;
     }
 
-    public UsuarioDTO iniciarSesion(LoginRequestDTO datos) {
-        Usuario usuario = usuarioRepository.findByCorreo(datos.getCorreo())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos"));
 
-        if (!passwordEncoder.matches(datos.getClave(), usuario.getClave())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos");
-        }
+    public UsuarioDTO iniciarSesion(LoginRequestDTO datos) {
+        List<Usuario> usuarios = usuarioRepository.findByNombreIgnoreCaseOrCorreoIgnoreCase(
+                datos.getUsuario().trim(),
+                datos.getUsuario().trim()
+        );
+
+        Usuario usuario = usuarios.stream()
+                .filter(item -> passwordEncoder.matches(datos.getClave(), item.getClave()))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Usuario o contraseña incorrectos"
+                ));
 
         return convertirADTO(usuario);
     }
