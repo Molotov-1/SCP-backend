@@ -1,5 +1,6 @@
 package com.scp.api.Model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -45,6 +46,10 @@ public class Scp {
     @NotNull
     @Min(0)
     private Integer precio;
+
+    @Column(length = 1000)
+    @Size(max = 1000)
+    private String imagen;
 
     @ManyToOne
     @JoinColumn(name = "sitio_id")

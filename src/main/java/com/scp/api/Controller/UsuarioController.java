@@ -1,11 +1,14 @@
 package com.scp.api.Controller;
 
 import com.scp.api.DTO.LoginRequestDTO;
+import com.scp.api.DTO.LoginResponseDTO;
 import com.scp.api.DTO.UsuarioDTO;
 import com.scp.api.DTO.UsuarioRequestDTO;
 import com.scp.api.Service.UsuarioService;
+
 import jakarta.validation.Valid;
 import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/usuarios")
 public class UsuarioController {
+
     private final UsuarioService usuarioService;
 
     public UsuarioController(UsuarioService usuarioService) {
@@ -43,7 +47,8 @@ public class UsuarioController {
 
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioDTO> actualizar(
-            @PathVariable Integer id, @Valid @RequestBody UsuarioRequestDTO datos) {
+            @PathVariable Integer id,
+            @Valid @RequestBody UsuarioRequestDTO datos) {
         return ResponseEntity.ok(usuarioService.actualizar(id, datos));
     }
 
@@ -54,8 +59,8 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UsuarioDTO> iniciarSesion(@Valid @RequestBody LoginRequestDTO datos) {
+    public ResponseEntity<LoginResponseDTO> iniciarSesion(
+            @Valid @RequestBody LoginRequestDTO datos) {
         return ResponseEntity.ok(usuarioService.iniciarSesion(datos));
     }
-
 }

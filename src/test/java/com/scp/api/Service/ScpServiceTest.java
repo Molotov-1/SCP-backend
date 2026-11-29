@@ -29,7 +29,15 @@ class ScpServiceTest {
     @Test
     void actualizarGuardaLosCamposActualizados() {
         Scp existente = scpExistente();
-        Scp datos = new Scp(1, "SCP actualizado", "Nueva descripcion", "Euclid", 8, 1500, null);
+
+        Scp datos = new Scp();
+        datos.setNombre("SCP actualizado");
+        datos.setDescripcion("Nueva descripcion");
+        datos.setCategoria("Euclid");
+        datos.setStock(8);
+        datos.setPrecio(1500);
+        datos.setImagen(null);
+
         when(scpRepository.findById(1)).thenReturn(Optional.of(existente));
         when(scpRepository.save(existente)).thenReturn(existente);
 
@@ -47,6 +55,7 @@ class ScpServiceTest {
     void actualizarStockNoPermiteUnValorNegativo() {
         Scp existente = scpExistente();
         existente.setStock(2);
+
         when(scpRepository.findById(1)).thenReturn(Optional.of(existente));
         when(scpRepository.save(existente)).thenReturn(existente);
 
@@ -77,6 +86,6 @@ class ScpServiceTest {
     }
 
     private Scp scpExistente() {
-        return new Scp(1, "SCP original", "Descripcion original", "Safe", 5, 1000, null);
+        return new Scp(1, "SCP original", "Descripcion original", "Safe", 5, 1000, null, null);
     }
 }

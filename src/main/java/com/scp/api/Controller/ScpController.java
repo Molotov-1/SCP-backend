@@ -4,6 +4,8 @@ import com.scp.api.DTO.ActualizarStockRequest;
 import com.scp.api.DTO.ScpDTO;
 import com.scp.api.Model.Scp;
 import com.scp.api.Service.ScpService;
+import com.scp.api.Service.ImgBBService;
+
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -11,12 +13,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/scps")
@@ -25,6 +31,9 @@ public class ScpController {
 
     @Autowired
     private ScpService scpService;
+
+    @Autowired
+    private ImgBBService imgBBService;
 
     @GetMapping
     @Operation(summary = "Listar SCP", description = "Obtiene todos los SCP del catálogo.")
@@ -54,6 +63,20 @@ public class ScpController {
         return new ResponseEntity<>(scpGuardado, HttpStatus.CREATED);
     }
 
+    @PostMapping(value = "/imagenes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Map<String, String>> subirImagen(
+            @RequestParam("imagen") MultipartFile imagen) {
+
+        if (imagen.isEmpty() || imagen.getContentType() == null
+                || !imagen.getContentType().startsWith("image/")) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        String url = imgBBService.subirImagen(imagen);
+
+        return ResponseEntity.ok(Map.of("url", url));
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar un SCP", description = "Reemplaza los datos de un SCP existente.")
     @ApiResponses({
@@ -70,10 +93,10 @@ public class ScpController {
     @PatchMapping("/{id}/stock")
     @Operation(
             summary = "Actualizar el stock",
-            description = "Suma la cantidad indicada al stock actual. El stock final no será menor que cero.")
+            description = "Suma la cantidad indicada al stock actual.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Stock actualizado"),
-            @ApiResponse(responseCode = "400", description = "Falta el campo cantidad o su valor no es válido"),
+            @ApiResponse(responseCode = "400", description = "Falta el campo cantidad"),
             @ApiResponse(responseCode = "404", description = "No existe un SCP con ese ID")
     })
     public ResponseEntity<ScpDTO> actualizarStock(
@@ -83,11 +106,27 @@ public class ScpController {
                     required = true,
                     content = @Content(schema = @Schema(implementation = ActualizarStockRequest.class)))
             @RequestBody ActualizarStockRequest body) {
+
         Integer cantidad = body.cantidad();
+
         if (cantidad == null) {
             return ResponseEntity.badRequest().build();
         }
+
         return ResponseEntity.ok(scpService.actualizarStock(id, cantidad));
+    }
+
+    @PostMapping("/{id}/comprar")
+    @Operation(
+            summary = "Comprar un SCP",
+            description = "Realiza una compra y descuenta una unidad del stock.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Compra realizada correctamente"),
+            @ApiResponse(responseCode = "404", description = "SCP no encontrado"),
+            @ApiResponse(responseCode = "409", description = "No hay stock disponible")
+    })
+    public ResponseEntity<ScpDTO> comprar(@PathVariable Integer id) {
+        return ResponseEntity.ok(scpService.comprar(id));
     }
 
     @DeleteMapping("/{id}")

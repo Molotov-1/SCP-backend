@@ -3,6 +3,7 @@ package com.scp.api.Service;
 import com.scp.api.DTO.ScpDTO;
 import com.scp.api.Model.Scp;
 import com.scp.api.Repository.RepositoryScp;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,15 +20,21 @@ public class ScpService {
 
     public List<ScpDTO> obtenerTodos() {
         List<ScpDTO> listaDTOs = new ArrayList<>();
+
         for (Scp j : scpRepository.findAll()) {
             listaDTOs.add(convertirADTO(j));
         }
+
         return listaDTOs;
     }
 
     public ScpDTO buscarPorID(Integer id) {
         Scp j = scpRepository.findById(id).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "SCP con ID " + id + " no existe"));
+                () -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "SCP con ID " + id + " no existe"
+                ));
+
         return convertirADTO(j);
     }
 
@@ -38,31 +45,65 @@ public class ScpService {
 
     public ScpDTO actualizar(Integer id, Scp datos) {
         Scp existente = scpRepository.findById(id).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "SCP con ID " + id + " no existe"));
+                () -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "SCP con ID " + id + " no existe"
+                ));
 
         existente.setNombre(datos.getNombre());
         existente.setDescripcion(datos.getDescripcion());
         existente.setCategoria(datos.getCategoria());
         existente.setStock(datos.getStock());
         existente.setPrecio(datos.getPrecio());
+        existente.setImagen(datos.getImagen());
 
         return convertirADTO(scpRepository.save(existente));
     }
 
     public ScpDTO actualizarStock(Integer id, Integer cantidad) {
         Scp existente = scpRepository.findById(id).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "SCP con ID " + id + " no existe"));
+                () -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "SCP con ID " + id + " no existe"
+                ));
 
-        int nuevoStock = Math.max(0, (existente.getStock() == null ? 0 : existente.getStock()) + cantidad);
+        int nuevoStock = Math.max(
+                0,
+                (existente.getStock() == null ? 0 : existente.getStock()) + cantidad
+        );
+
         existente.setStock(nuevoStock);
+
+        return convertirADTO(scpRepository.save(existente));
+    }
+
+    public ScpDTO comprar(Integer id) {
+        Scp existente = scpRepository.findById(id).orElseThrow(
+                () -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "SCP con ID " + id + " no existe"
+                ));
+
+        if (existente.getStock() == null || existente.getStock() <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No hay stock disponible para este SCP"
+            );
+        }
+
+        existente.setStock(existente.getStock() - 1);
 
         return convertirADTO(scpRepository.save(existente));
     }
 
     public void eliminar(Integer id) {
         if (!scpRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "SCP con ID " + id + " no existe");
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "SCP con ID " + id + " no existe"
+            );
         }
+
         scpRepository.deleteById(id);
     }
 
@@ -74,6 +115,8 @@ public class ScpService {
         dto.setDescripcion(j.getDescripcion());
         dto.setStock(j.getStock());
         dto.setPrecio(j.getPrecio());
+        dto.setImagen(j.getImagen());
+
         return dto;
     }
 }

@@ -7,6 +7,7 @@ import lombok.Data;
 
 @Data
 public class UsuarioRequestDTO {
+
     @NotBlank
     @Size(min = 2, max = 100)
     private String nombre;
@@ -19,7 +20,4 @@ public class UsuarioRequestDTO {
     @NotBlank
     @Size(min = 4, max = 255)
     private String clave;
-
-    @Size(max = 30)
-    private String rol;
 }
