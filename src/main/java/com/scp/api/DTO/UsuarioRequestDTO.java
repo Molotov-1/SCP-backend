@@ -20,7 +20,6 @@ public class UsuarioRequestDTO {
     @Size(min = 4, max = 255)
     private String clave;
 
-    @NotBlank
     @Size(max = 30)
     private String rol;
 }

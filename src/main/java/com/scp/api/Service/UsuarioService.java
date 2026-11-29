@@ -6,12 +6,14 @@ import com.scp.api.Model.Usuario;
 import com.scp.api.Repository.RepositoryUsuario;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UsuarioService {
     private final RepositoryUsuario usuarioRepository;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public UsuarioService(RepositoryUsuario usuarioRepository) {
         this.usuarioRepository = usuarioRepository;
@@ -26,8 +28,14 @@ public class UsuarioService {
     }
 
     public UsuarioDTO guardar(UsuarioRequestDTO datos) {
+        if (usuarioRepository.existsByCorreo(datos.getCorreo())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya está registrado");
+        }
         Usuario usuario = new Usuario();
-        aplicarDatos(usuario, datos);
+        usuario.setNombre(datos.getNombre());
+        usuario.setCorreo(datos.getCorreo());
+        usuario.setClave(passwordEncoder.encode(datos.getClave()));
+        usuario.setRol("usuario");
         return convertirADTO(usuarioRepository.save(usuario));
     }
 
@@ -55,8 +63,12 @@ public class UsuarioService {
     private void aplicarDatos(Usuario usuario, UsuarioRequestDTO datos) {
         usuario.setNombre(datos.getNombre());
         usuario.setCorreo(datos.getCorreo());
-        usuario.setClave(datos.getClave());
-        usuario.setRol(datos.getRol());
+        if (datos.getClave() != null && !datos.getClave().isBlank()) {
+            usuario.setClave(passwordEncoder.encode(datos.getClave()));
+        }
+        if (datos.getRol() != null && !datos.getRol().isBlank()) {
+            usuario.setRol(datos.getRol());
+        }
     }
 
     private UsuarioDTO convertirADTO(Usuario usuario) {
