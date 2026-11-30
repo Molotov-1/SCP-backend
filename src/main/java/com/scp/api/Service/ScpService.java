@@ -77,21 +77,34 @@ public class ScpService {
         return convertirADTO(scpRepository.save(existente));
     }
 
-    public ScpDTO comprar(Integer id) {
+        public ScpDTO comprar(Integer id) {
+        return comprar(id, 1);
+    }
+
+    public ScpDTO comprar(Integer id, Integer cantidad) {
+        if (cantidad == null || cantidad < 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La cantidad debe ser al menos 1"
+            );
+        }
+
         Scp existente = scpRepository.findById(id).orElseThrow(
                 () -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "SCP con ID " + id + " no existe"
                 ));
 
-        if (existente.getStock() == null || existente.getStock() <= 0) {
+        int stockActual = existente.getStock() == null ? 0 : existente.getStock();
+
+        if (stockActual < cantidad) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "No hay stock disponible para este SCP"
             );
         }
 
-        existente.setStock(existente.getStock() - 1);
+        existente.setStock(stockActual - cantidad);
 
         return convertirADTO(scpRepository.save(existente));
     }

@@ -119,14 +119,17 @@ public class ScpController {
     @PostMapping("/{id}/comprar")
     @Operation(
             summary = "Comprar un SCP",
-            description = "Realiza una compra y descuenta una unidad del stock.")
+            description = "Realiza una compra y descuenta del stock la cantidad indicada (1 por defecto).")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Compra realizada correctamente"),
+            @ApiResponse(responseCode = "400", description = "La cantidad debe ser al menos 1"),
             @ApiResponse(responseCode = "404", description = "SCP no encontrado"),
             @ApiResponse(responseCode = "409", description = "No hay stock disponible")
     })
-    public ResponseEntity<ScpDTO> comprar(@PathVariable Integer id) {
-        return ResponseEntity.ok(scpService.comprar(id));
+    public ResponseEntity<ScpDTO> comprar(
+            @PathVariable Integer id,
+            @RequestParam(defaultValue = "1") Integer cantidad) {
+        return ResponseEntity.ok(scpService.comprar(id, cantidad));
     }
 
     @DeleteMapping("/{id}")
