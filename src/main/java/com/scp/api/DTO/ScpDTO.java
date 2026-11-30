@@ -11,4 +11,7 @@ public class ScpDTO {
     private Integer stock;
     private Integer precio;
     private String imagen;
+    private Integer sitioId;
+    private String sitioNombre;
+    private String sitioUbicacion;
 }

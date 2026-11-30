@@ -2,6 +2,7 @@ package com.scp.api.Service;
 
 import com.scp.api.DTO.SitioContencionDTO;
 import com.scp.api.Model.SitioContencion;
+import com.scp.api.Repository.RepositoryScp;
 import com.scp.api.Repository.RepositorySitioContencion;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -11,9 +12,13 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class SitioContencionService {
     private final RepositorySitioContencion sitioRepository;
+    private final RepositoryScp scpRepository;
 
-    public SitioContencionService(RepositorySitioContencion sitioRepository) {
+    public SitioContencionService(
+            RepositorySitioContencion sitioRepository,
+            RepositoryScp scpRepository) {
         this.sitioRepository = sitioRepository;
+        this.scpRepository = scpRepository;
     }
 
     public List<SitioContencionDTO> obtenerTodos() {
@@ -63,6 +68,10 @@ public class SitioContencionService {
         dto.setNombre(sitio.getNombre());
         dto.setUbicacion(sitio.getUbicacion());
         dto.setCapacidad(sitio.getCapacidad());
+
+        Long usado = scpRepository.sumarStockPorSitio(sitio.getId(), -1);
+        int stockUsado = usado == null ? 0 : usado.intValue();
+        dto.setCapacidadRestante(Math.max(0, sitio.getCapacidad() - stockUsado));
         return dto;
     }
 }

@@ -21,4 +21,6 @@ public class SitioContencionDTO {
     @NotNull
     @Min(0)
     private Integer capacidad;
+
+    private Integer capacidadRestante;
 }

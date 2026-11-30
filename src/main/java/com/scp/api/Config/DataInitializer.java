@@ -30,8 +30,15 @@ public class DataInitializer {
             RepositorySitioContencion sitioRepository,
             RepositoryUsuario usuarioRepository) {
         return args -> {
+            SitioContencion sitio19 = obtenerOCrearSitio(
+                    sitioRepository, "Sitio-19", "Zona de almacenamiento principal", 500);
+            SitioContencion sitio17 = obtenerOCrearSitio(
+                    sitioRepository, "Sitio-17", "Zona de artefactos de baja peligrosidad", 250);
+            obtenerOCrearSitio(
+                    sitioRepository, "Sitio-64", "Bóveda de alta seguridad", 50);
+
             if (scpRepository.count() == 0) {
-                cargarScps(scpRepository, sitioRepository);
+                cargarScps(scpRepository, sitio19, sitio17);
             }
 
             BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
@@ -40,19 +47,29 @@ public class DataInitializer {
         };
     }
 
-    private void cargarScps(RepositoryScp scpRepository, RepositorySitioContencion sitioRepository) {
-        SitioContencion sitioA = sitioRepository.save(
-                new SitioContencion(null, "Sitio-19", "Zona de almacenamiento principal", 500));
-        SitioContencion sitioB = sitioRepository.save(
-                new SitioContencion(null, "Sitio-17", "Zona de artefactos de baja peligrosidad", 250));
+    private SitioContencion obtenerOCrearSitio(
+            RepositorySitioContencion sitioRepository,
+            String nombre,
+            String ubicacion,
+            int capacidad) {
+        return sitioRepository.findAll().stream()
+                .filter(sitio -> nombre.equals(sitio.getNombre()))
+                .findFirst()
+                .orElseGet(() -> sitioRepository.save(
+                        new SitioContencion(null, nombre, ubicacion, capacidad)));
+    }
 
+    private void cargarScps(
+            RepositoryScp scpRepository,
+            SitioContencion sitio19,
+            SitioContencion sitio17) {
         scpRepository.saveAll(List.of(
-                new Scp(null, "SCP-262", "Un abrigo de muchos usos.", "Safe", 12, 45000, null, sitioB),
-                new Scp(null, "SCP-268", "Gorra de negligencia.", "Safe", 25, 32000, null, sitioB),
-                new Scp(null, "SCP-311", "Guantes tácticos.", "Safe", 18, 28000, null, sitioB),
-                new Scp(null, "SCP-362", "Una camiseta cool.", "Euclid", 14, 19000, null, sitioB),
-                new Scp(null, "SCP-294", "Una máquina de café única.", "Euclid", 3, 850000, null, sitioA),
-                new Scp(null, "SCP-914", "Una máquina de sueños.", "Safe", 2, 2500000, null, sitioA)
+                new Scp(null, "SCP-262", "Un abrigo de muchos usos.", "Safe", 12, 45000, null, sitio17),
+                new Scp(null, "SCP-268", "Gorra de negligencia.", "Safe", 25, 32000, null, sitio17),
+                new Scp(null, "SCP-311", "Guantes tácticos.", "Safe", 18, 28000, null, sitio17),
+                new Scp(null, "SCP-362", "Una camiseta cool.", "Euclid", 14, 19000, null, sitio17),
+                new Scp(null, "SCP-294", "Una máquina de café única.", "Euclid", 3, 850000, null, sitio19),
+                new Scp(null, "SCP-914", "Una máquina de sueños.", "Safe", 2, 2500000, null, sitio19)
         ));
     }
 

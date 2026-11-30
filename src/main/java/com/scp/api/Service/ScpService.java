@@ -2,7 +2,9 @@ package com.scp.api.Service;
 
 import com.scp.api.DTO.ScpDTO;
 import com.scp.api.Model.Scp;
+import com.scp.api.Model.SitioContencion;
 import com.scp.api.Repository.RepositoryScp;
+import com.scp.api.Repository.RepositorySitioContencion;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,9 @@ public class ScpService {
 
     @Autowired
     private RepositoryScp scpRepository;
+
+    @Autowired
+    private RepositorySitioContencion sitioRepository;
 
     public List<ScpDTO> obtenerTodos() {
         List<ScpDTO> listaDTOs = new ArrayList<>();
@@ -39,6 +44,10 @@ public class ScpService {
     }
 
     public ScpDTO guardar(Scp nuevoScp) {
+        nuevoScp.setSitio(resolverSitio(
+                nuevoScp.getSitio(),
+                null,
+                nuevoScp.getStock() == null ? 0 : nuevoScp.getStock()));
         Scp scpGuardado = scpRepository.save(nuevoScp);
         return convertirADTO(scpGuardado);
     }
@@ -56,6 +65,10 @@ public class ScpService {
         existente.setStock(datos.getStock());
         existente.setPrecio(datos.getPrecio());
         existente.setImagen(datos.getImagen());
+        existente.setSitio(resolverSitio(
+                datos.getSitio(),
+                id,
+                datos.getStock() == null ? 0 : datos.getStock()));
 
         return convertirADTO(scpRepository.save(existente));
     }
@@ -72,12 +85,16 @@ public class ScpService {
                 (existente.getStock() == null ? 0 : existente.getStock()) + cantidad
         );
 
+        if (cantidad > 0 && existente.getSitio() != null) {
+            validarCapacidad(existente.getSitio(), existente.getId(), nuevoStock);
+        }
+
         existente.setStock(nuevoStock);
 
         return convertirADTO(scpRepository.save(existente));
     }
 
-        public ScpDTO comprar(Integer id) {
+    public ScpDTO comprar(Integer id) {
         return comprar(id, 1);
     }
 
@@ -120,6 +137,35 @@ public class ScpService {
         scpRepository.deleteById(id);
     }
 
+    private SitioContencion resolverSitio(SitioContencion sitio, Integer scpId, int stock) {
+        if (sitio == null || sitio.getId() == null) {
+            return null;
+        }
+
+        SitioContencion encontrado = sitioRepository.findById(sitio.getId()).orElseThrow(
+                () -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Sitio de contención con ID " + sitio.getId() + " no existe"
+                ));
+
+        validarCapacidad(encontrado, scpId, stock);
+
+        return encontrado;
+    }
+
+    private void validarCapacidad(SitioContencion sitio, Integer scpId, int stock) {
+        Long usado = scpRepository.sumarStockPorSitio(sitio.getId(), scpId == null ? -1 : scpId);
+        int restante = sitio.getCapacidad() - (usado == null ? 0 : usado.intValue());
+
+        if (stock > restante) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El sitio " + sitio.getNombre()
+                            + " no tiene capacidad suficiente (restante: " + Math.max(0, restante) + ")"
+            );
+        }
+    }
+
     private ScpDTO convertirADTO(Scp j) {
         ScpDTO dto = new ScpDTO();
         dto.setId(j.getId());
@@ -129,6 +175,12 @@ public class ScpService {
         dto.setStock(j.getStock());
         dto.setPrecio(j.getPrecio());
         dto.setImagen(j.getImagen());
+
+        if (j.getSitio() != null) {
+            dto.setSitioId(j.getSitio().getId());
+            dto.setSitioNombre(j.getSitio().getNombre());
+            dto.setSitioUbicacion(j.getSitio().getUbicacion());
+        }
 
         return dto;
     }
