@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,6 +23,14 @@ public class ImgBBService {
 
     public String subirImagen(MultipartFile imagen) {
         try {
+            if (imagen == null || imagen.isEmpty()) {
+                throw new RuntimeException("La imagen está vacía");
+            }
+
+            if (apiKey == null || apiKey.isBlank()) {
+                throw new RuntimeException("La API Key de ImgBB no está configurada");
+            }
+
             MultiValueMap<String, Object> datos = new LinkedMultiValueMap<>();
 
             datos.add("image", new ByteArrayResource(imagen.getBytes()) {
@@ -39,15 +48,28 @@ public class ImgBBService {
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (respuesta == null || !(respuesta.get("data") instanceof Map)) {
-                throw new RuntimeException("Respuesta inválida de ImgBB");
+                throw new RuntimeException("ImgBB devolvió una respuesta inválida");
             }
 
             Map<?, ?> data = (Map<?, ?>) respuesta.get("data");
+            Object url = data.get("url");
 
-            return (String) data.get("url");
+            if (!(url instanceof String)) {
+                throw new RuntimeException("ImgBB no devolvió la URL de la imagen");
+            }
 
+            return (String) url;
+
+        } catch (HttpClientErrorException e) {
+            throw new RuntimeException(
+                    "ImgBB rechazó la solicitud. HTTP "
+                    + e.getStatusCode().value()
+                    + ": " + e.getResponseBodyAsString(), e
+            );
         } catch (Exception e) {
-            throw new RuntimeException("No se pudo subir la imagen a ImgBB", e);
+            throw new RuntimeException(
+                    "No se pudo subir la imagen a ImgBB: " + e.getMessage(), e
+            );
         }
     }
 }
