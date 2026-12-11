@@ -62,6 +62,16 @@ public class UsuarioService {
 
     public UsuarioDTO actualizar(Integer id, UsuarioRequestDTO datos) {
         Usuario usuario = buscarEntidad(id);
+
+        boolean correoCambio = !usuario.getCorreo().equals(datos.getCorreo());
+
+        if (correoCambio && usuarioRepository.existsByCorreo(datos.getCorreo())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El correo ya está registrado"
+            );
+        }
+
         aplicarDatos(usuario, datos);
         return convertirADTO(usuarioRepository.save(usuario));
     }
