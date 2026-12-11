@@ -41,7 +41,7 @@ class SitioContencionControllerTest {
     void getListaLosSitiosConSuCapacidadRestante() throws Exception {
         when(sitioService.obtenerTodos()).thenReturn(List.of(sitioDTO(), sitioDTO()));
 
-        mockMvc.perform(get("/api/v1/sitios-contencion"))
+        mockMvc.perform(get("/api/v2/sitios-contencion"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].capacidadRestante").value(70));
@@ -52,7 +52,7 @@ class SitioContencionControllerTest {
         when(sitioService.buscarPorID(9)).thenThrow(
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Sitio de contención con ID 9 no existe"));
 
-        mockMvc.perform(get("/api/v1/sitios-contencion/9"))
+        mockMvc.perform(get("/api/v2/sitios-contencion/9"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.mensaje").value("Sitio de contención con ID 9 no existe"));
     }
@@ -61,7 +61,7 @@ class SitioContencionControllerTest {
     void postCreaUnSitioYDevuelve201() throws Exception {
         when(sitioService.guardar(any(SitioContencionDTO.class))).thenReturn(sitioDTO());
 
-        mockMvc.perform(post("/api/v1/sitios-contencion")
+        mockMvc.perform(post("/api/v2/sitios-contencion")
                         .contentType("application/json")
                         .content("""
                                 { "nombre": "Sitio-19", "ubicacion": "Principal", "capacidad": 100 }
@@ -72,7 +72,7 @@ class SitioContencionControllerTest {
 
     @Test
     void postConCapacidadNegativaDevuelve400() throws Exception {
-        mockMvc.perform(post("/api/v1/sitios-contencion")
+        mockMvc.perform(post("/api/v2/sitios-contencion")
                         .contentType("application/json")
                         .content("""
                                 { "nombre": "Sitio-19", "ubicacion": "Principal", "capacidad": -5 }
@@ -87,7 +87,7 @@ class SitioContencionControllerTest {
     void putActualizaUnSitio() throws Exception {
         when(sitioService.actualizar(eq(1), any(SitioContencionDTO.class))).thenReturn(sitioDTO());
 
-        mockMvc.perform(put("/api/v1/sitios-contencion/1")
+        mockMvc.perform(put("/api/v2/sitios-contencion/1")
                         .contentType("application/json")
                         .content("""
                                 { "nombre": "Sitio-19", "ubicacion": "Principal", "capacidad": 100 }
@@ -98,7 +98,7 @@ class SitioContencionControllerTest {
 
     @Test
     void deleteEliminaUnSitioYDevuelve204() throws Exception {
-        mockMvc.perform(delete("/api/v1/sitios-contencion/1"))
+        mockMvc.perform(delete("/api/v2/sitios-contencion/1"))
                 .andExpect(status().isNoContent());
 
         verify(sitioService).eliminar(1);

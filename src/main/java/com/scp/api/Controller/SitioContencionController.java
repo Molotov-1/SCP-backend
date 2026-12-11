@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/sitios-contencion")
+@RequestMapping("/api/v2/sitios-contencion")
 public class SitioContencionController {
     private final SitioContencionService sitioService;
 

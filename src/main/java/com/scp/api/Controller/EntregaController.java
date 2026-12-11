@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/entregas")
+@RequestMapping("/api/v2/entregas")
 public class EntregaController {
     private final EntregaService entregaService;
 

@@ -52,7 +52,7 @@ class ScpControllerTest {
     void getListaTodosLosScp() throws Exception {
         when(scpService.obtenerTodos()).thenReturn(List.of(scpDTO(), scpDTO()));
 
-        mockMvc.perform(get("/api/v1/scps"))
+        mockMvc.perform(get("/api/v2/scps"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].nombre").value("SCP actualizado"));
@@ -62,7 +62,7 @@ class ScpControllerTest {
     void getPorIdDevuelveElScp() throws Exception {
         when(scpService.buscarPorID(1)).thenReturn(scpDTO());
 
-        mockMvc.perform(get("/api/v1/scps/1"))
+        mockMvc.perform(get("/api/v2/scps/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1));
     }
@@ -72,7 +72,7 @@ class ScpControllerTest {
         when(scpService.buscarPorID(99))
                 .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "SCP con ID 99 no existe"));
 
-        mockMvc.perform(get("/api/v1/scps/99"))
+        mockMvc.perform(get("/api/v2/scps/99"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.mensaje").value("SCP con ID 99 no existe"));
@@ -82,7 +82,7 @@ class ScpControllerTest {
     void postCreaUnScpYDevuelve201() throws Exception {
         when(scpService.guardar(any(Scp.class))).thenReturn(scpDTO());
 
-        mockMvc.perform(post("/api/v1/scps")
+        mockMvc.perform(post("/api/v2/scps")
                         .contentType("application/json")
                         .content("""
                                 {
@@ -102,7 +102,7 @@ class ScpControllerTest {
 
     @Test
     void postConDatosInvalidosDevuelve400SinLlamarAlServicio() throws Exception {
-        mockMvc.perform(post("/api/v1/scps")
+        mockMvc.perform(post("/api/v2/scps")
                         .contentType("application/json")
                         .content("""
                                 {
@@ -125,7 +125,7 @@ class ScpControllerTest {
         ScpDTO actualizado = scpDTO();
         when(scpService.actualizar(eq(1), any())).thenReturn(actualizado);
 
-        mockMvc.perform(put("/api/v1/scps/1")
+        mockMvc.perform(put("/api/v2/scps/1")
                         .contentType("application/json")
                         .content("""
                                 {
@@ -142,7 +142,7 @@ class ScpControllerTest {
 
     @Test
     void patchStockSinCantidadDevuelve400() throws Exception {
-        mockMvc.perform(patch("/api/v1/scps/1/stock")
+        mockMvc.perform(patch("/api/v2/scps/1/stock")
                         .contentType("application/json")
                         .content("{}"))
                 .andExpect(status().isBadRequest());
@@ -156,7 +156,7 @@ class ScpControllerTest {
         actualizado.setStock(7);
         when(scpService.actualizarStock(1, 2)).thenReturn(actualizado);
 
-        mockMvc.perform(patch("/api/v1/scps/1/stock")
+        mockMvc.perform(patch("/api/v2/scps/1/stock")
                         .contentType("application/json")
                         .content("{\"cantidad\":2}"))
                 .andExpect(status().isOk())
@@ -171,7 +171,7 @@ class ScpControllerTest {
         comprado.setStock(4);
         when(scpService.comprar(1, 1)).thenReturn(comprado);
 
-        mockMvc.perform(post("/api/v1/scps/1/comprar"))
+        mockMvc.perform(post("/api/v2/scps/1/comprar"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stock").value(4));
 
@@ -184,7 +184,7 @@ class ScpControllerTest {
         comprado.setStock(2);
         when(scpService.comprar(1, 3)).thenReturn(comprado);
 
-        mockMvc.perform(post("/api/v1/scps/1/comprar").param("cantidad", "3"))
+        mockMvc.perform(post("/api/v2/scps/1/comprar").param("cantidad", "3"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stock").value(2));
 
@@ -196,14 +196,14 @@ class ScpControllerTest {
         when(scpService.comprar(1, 5)).thenThrow(
                 new ResponseStatusException(HttpStatus.CONFLICT, "No hay stock disponible para este SCP"));
 
-        mockMvc.perform(post("/api/v1/scps/1/comprar").param("cantidad", "5"))
+        mockMvc.perform(post("/api/v2/scps/1/comprar").param("cantidad", "5"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensaje").value("No hay stock disponible para este SCP"));
     }
 
     @Test
     void comprarConCantidadQueNoEsNumeroDevuelve400() throws Exception {
-        mockMvc.perform(post("/api/v1/scps/1/comprar").param("cantidad", "abc"))
+        mockMvc.perform(post("/api/v2/scps/1/comprar").param("cantidad", "abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
 
@@ -212,7 +212,7 @@ class ScpControllerTest {
 
     @Test
     void deleteEliminaUnScpYDevuelve204() throws Exception {
-        mockMvc.perform(delete("/api/v1/scps/1"))
+        mockMvc.perform(delete("/api/v2/scps/1"))
                 .andExpect(status().isNoContent());
 
         verify(scpService).eliminar(1);
@@ -224,7 +224,7 @@ class ScpControllerTest {
                 "imagen", "scp.png", "image/png", new byte[] {1, 2, 3});
         when(imgBBService.subirImagen(any())).thenReturn("https://i.ibb.co/scp.png");
 
-        mockMvc.perform(multipart("/api/v1/scps/imagenes").file(imagen))
+        mockMvc.perform(multipart("/api/v2/scps/imagenes").file(imagen))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.url").value("https://i.ibb.co/scp.png"));
     }
@@ -234,7 +234,7 @@ class ScpControllerTest {
         MockMultipartFile texto = new MockMultipartFile(
                 "imagen", "notas.txt", "text/plain", "hola".getBytes());
 
-        mockMvc.perform(multipart("/api/v1/scps/imagenes").file(texto))
+        mockMvc.perform(multipart("/api/v2/scps/imagenes").file(texto))
                 .andExpect(status().isBadRequest());
 
         verify(imgBBService, never()).subirImagen(any());
@@ -245,7 +245,7 @@ class ScpControllerTest {
         MockMultipartFile vacio = new MockMultipartFile(
                 "imagen", "vacio.png", "image/png", new byte[0]);
 
-        mockMvc.perform(multipart("/api/v1/scps/imagenes").file(vacio))
+        mockMvc.perform(multipart("/api/v2/scps/imagenes").file(vacio))
                 .andExpect(status().isBadRequest());
 
         verify(imgBBService, never()).subirImagen(any());

@@ -12,7 +12,7 @@ public class HomeController {
     public Map<String, String> inicio() {
         return Map.of(
                 "mensaje", "API SCP funcionando",
-                "endpointScps", "/api/v1/scps"
+                "endpointScps", "/api/v2/scps"
         );
     }
 }

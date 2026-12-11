@@ -42,7 +42,7 @@ class UsuarioControllerTest {
     void getListaLosUsuarios() throws Exception {
         when(usuarioService.obtenerTodos()).thenReturn(List.of(usuarioDTO()));
 
-        mockMvc.perform(get("/api/v1/usuarios"))
+        mockMvc.perform(get("/api/v2/usuarios"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].correo").value("ana@scp.cl"))
                 .andExpect(jsonPath("$[0].clave").doesNotExist());
@@ -52,7 +52,7 @@ class UsuarioControllerTest {
     void postRegistraUnUsuarioYDevuelve201() throws Exception {
         when(usuarioService.guardar(any(UsuarioRequestDTO.class))).thenReturn(usuarioDTO());
 
-        mockMvc.perform(post("/api/v1/usuarios")
+        mockMvc.perform(post("/api/v2/usuarios")
                         .contentType("application/json")
                         .content("""
                                 { "nombre": "Ana", "correo": "ana@scp.cl", "clave": "clave123" }
@@ -63,7 +63,7 @@ class UsuarioControllerTest {
 
     @Test
     void postConCorreoInvalidoYClaveCortaDevuelve400() throws Exception {
-        mockMvc.perform(post("/api/v1/usuarios")
+        mockMvc.perform(post("/api/v2/usuarios")
                         .contentType("application/json")
                         .content("""
                                 { "nombre": "Ana", "correo": "no-es-correo", "clave": "123" }
@@ -80,7 +80,7 @@ class UsuarioControllerTest {
         when(usuarioService.guardar(any(UsuarioRequestDTO.class))).thenThrow(
                 new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya está registrado"));
 
-        mockMvc.perform(post("/api/v1/usuarios")
+        mockMvc.perform(post("/api/v2/usuarios")
                         .contentType("application/json")
                         .content("""
                                 { "nombre": "Ana", "correo": "ana@scp.cl", "clave": "clave123" }
@@ -100,7 +100,7 @@ class UsuarioControllerTest {
 
         when(usuarioService.iniciarSesion(any(LoginRequestDTO.class))).thenReturn(respuesta);
 
-        mockMvc.perform(post("/api/v1/usuarios/login")
+        mockMvc.perform(post("/api/v2/usuarios/login")
                         .contentType("application/json")
                         .content("""
                                 { "usuario": "ana", "clave": "clave123" }
@@ -115,7 +115,7 @@ class UsuarioControllerTest {
         when(usuarioService.iniciarSesion(any(LoginRequestDTO.class))).thenThrow(
                 new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos"));
 
-        mockMvc.perform(post("/api/v1/usuarios/login")
+        mockMvc.perform(post("/api/v2/usuarios/login")
                         .contentType("application/json")
                         .content("""
                                 { "usuario": "ana", "clave": "mala" }
@@ -126,7 +126,7 @@ class UsuarioControllerTest {
 
     @Test
     void loginSinClaveDevuelve400() throws Exception {
-        mockMvc.perform(post("/api/v1/usuarios/login")
+        mockMvc.perform(post("/api/v2/usuarios/login")
                         .contentType("application/json")
                         .content("""
                                 { "usuario": "ana", "clave": "" }
@@ -139,7 +139,7 @@ class UsuarioControllerTest {
 
     @Test
     void deleteEliminaUnUsuarioYDevuelve204() throws Exception {
-        mockMvc.perform(delete("/api/v1/usuarios/1"))
+        mockMvc.perform(delete("/api/v2/usuarios/1"))
                 .andExpect(status().isNoContent());
 
         verify(usuarioService).eliminar(1);

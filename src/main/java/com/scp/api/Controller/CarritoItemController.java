@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/carrito-items")
+@RequestMapping("/api/v2/carrito-items")
 public class CarritoItemController {
     private final CarritoItemService carritoItemService;
 

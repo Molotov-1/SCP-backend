@@ -19,6 +19,6 @@ class HomeControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mensaje").value("API SCP funcionando"))
-                .andExpect(jsonPath("$.endpointScps").value("/api/v1/scps"));
+                .andExpect(jsonPath("$.endpointScps").value("/api/v2/scps"));
     }
 }

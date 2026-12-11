@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/scps")
+@RequestMapping("/api/v2/scps")
 @Tag(name = "SCP", description = "Operaciones del catálogo de SCP")
 public class ScpController {
 
