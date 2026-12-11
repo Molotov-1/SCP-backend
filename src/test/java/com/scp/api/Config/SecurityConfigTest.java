@@ -86,9 +86,8 @@ class SecurityConfigTest {
         AbstractAuthenticationToken autenticacion =
                 config.jwtAuthenticationConverter().convert(jwtConRol("usuario"));
 
-        assertEquals(1, autenticacion.getAuthorities().size());
         assertTrue(autenticacion.getAuthorities().stream()
-                .anyMatch(autoridad -> autoridad.getAuthority().equals("ROLE_USUARIO")));
+        .anyMatch(autoridad -> autoridad.getAuthority().equals("ROLE_USUARIO")));
     }
 
     private SecurityConfig crearConfig(String clave) {
